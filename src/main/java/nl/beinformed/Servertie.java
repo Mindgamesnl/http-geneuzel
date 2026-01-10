@@ -1,11 +1,10 @@
 package nl.beinformed;
 
+import nl.beinformed.body.BodyReadingContext;
+
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Spliterator;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -79,9 +78,32 @@ public class Servertie implements Closeable {
                 //Parse headers
                 Headers headers = Headers.create(headersSb.toString().split(System.lineSeparator()));
 
-                if (headers.hasHeader("Content-Length")) {
-                    
+                if (!headers.hasHeader("Content-Length")) {
+                    System.out.println("No Content-Length present, returning.");
+                    //Return 400 with out PrintWriter
+                    return;
                 }
+
+                int bodyBytes = Integer.parseInt(headers.getHeader("Content-Length"));
+
+                //Pop empty second line between header and body
+                in.readLine();
+                StringBuilder bodyReader = new StringBuilder();
+                String line;
+                while ( (line = in.readLine()) != null && bodyReader.length() < bodyBytes) {
+                    bodyReader.append(line);
+                }
+                String body = bodyReader.toString();
+
+                if (!headers.hasHeader("Content-Type")) {
+                    System.out.println("No Content-Type present, returning");
+                    //Return 400 with out PrintWriter
+                    return;
+                }
+                String contentType = headers.getHeader("Content-Type");
+
+                BodyReadingContext bodyProcessor = new BodyReadingContext(contentType);
+                bodyProcessor.readBody(body, out);
             }
         }
     }
