@@ -1,14 +1,19 @@
 package nl.beinformed;
 
 import nl.beinformed.body.BodyReadingContext;
+import nl.beinformed.router.RequestHandler;
+import nl.beinformed.router.Router;
 
 import java.io.*;
+import java.lang.reflect.Type;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class Servertie implements Closeable {
+
+    private final Router router = new Router();
 
     private final ExecutorService requestHandlerPool = Executors.newVirtualThreadPerTaskExecutor();
     private ServerSocket serverSocket;
@@ -104,6 +109,8 @@ public class Servertie implements Closeable {
 
                 BodyReadingContext bodyProcessor = new BodyReadingContext(contentType);
                 bodyProcessor.readBody(body, out);
+
+                router.handle();
             }
         }
     }
@@ -117,5 +124,9 @@ public class Servertie implements Closeable {
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public void get(String path, RequestHandler handler) {
+        router.on(path, handler);
     }
 }

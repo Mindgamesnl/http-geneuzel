@@ -7,7 +7,12 @@ import java.io.IOException;
 public class Main {
     public static void main(String[] args) throws IOException {
         System.out.println("Starting server");
-        new Servertie(6969);
+        var server = new Servertie(6969);
+
+        server.on("/hello", (request) -> {
+
+        });
+
         System.out.println("Server started");
 
 
